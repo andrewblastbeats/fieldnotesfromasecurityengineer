@@ -182,9 +182,9 @@ for rule_name in sorted(graph_df["name"].unique()):
         rule_node_id,
         label=rule_name,
         title=(
-            f"<b>Detection rule</b><br>{rule_name}"
-            f"<br><br><b>MITRE tactics</b><br>"
-            + "<br>".join(rule_tactics)
+            f"Detection rule {rule_name}"
+            f"\nMITRE tactics"
+            + "".join(rule_tactics)
         ),
         group="detection-rules",
         shape="dot",
@@ -202,8 +202,8 @@ for tactic, rule_count in tactic_rule_counts.items():
         tactic_node_id,
         label=tactic,
         title=(
-            f"<b>MITRE tactic</b><br>{tactic}"
-            f"<br><br><b>Mapped rules</b>: {rule_count}"
+            f"MITRE tactic {tactic}"
+            f"Mapped rules: {rule_count}"
         ),
         group="mitre-tactics",
         shape="hexagon",
