@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Mitre ATT&CK tactic mapping, pt 1
-date: 2026-08-06
+date: 2026-08-13
 tags:
     - sentinel
     - xdr
@@ -324,7 +324,7 @@ print(f"Created: {output_path.resolve()}")
 <iframe
   src="{{ '/assets/graphs/rule-tactic-coverage.html' | relative_url }}"
   width="100%"
-  height="800"
+  height="1000"
   style="border: 0;"
   title="MITRE tactic coverage graph">
 </iframe>
