@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Mitre ATT&CK tactic mapping, pt 1
+title: MITRE ATT&CK tactic mapping, pt 1
 date: 2026-08-13
 tags:
     - sentinel
@@ -12,14 +12,14 @@ tags:
     - kql
     - pandas
     - data enrichment
-    - mitre
-    - att&ck
+    - MITRE
+    - ATT&CK
     - tactics
     - techniques
 ---
-This will be a short series based off what was done in the *Analyzing active table* series of field notes.
+This will be a short series based on the work done in the *Analyzing Active Table* field notes.
 
-The normalization was pretty trivial and while it punctuated the series on active tables, it was more of a comma than a period. I think there's an opportunity to wrap up this series by transferring the work we've done in mapping tables to detection rules and look at the coverage we're getting when overlaid with Mitre's ATT&CK framework.
+The normalization was pretty trivial and while it punctuated the series on active tables, it was more of a comma than a period. I think there's an opportunity to wrap up this series by transferring the work we've done in mapping tables to detection rules and look at the coverage we're getting when overlaid with MITRE's ATT&CK framework.
 
 <!--more-->
 
@@ -34,9 +34,9 @@ The normalization was pretty trivial and while it punctuated the series on activ
 ## Introduction
 The work we've done gives us an idea of what tables are being used and how many rules are associated with them; a type of operational coverage. But, this coverage doesn't give us a good idea of what techniques and tactics are addressed by our detection rules.
 
-What we're going to do in this post is step back before we aggregated the unified DataFrame, to the `analytics_rules_df` and `detection_rules_df` DataFrames. We'll unpack the ATT&CK tactics and techniques IDs from the two platforms and create a graph network to visualize our detection coverage. To prevent the visualization from becoming a hairball, we'll look at tables, tactics, and their weights (the number of rules that reference both that table and tactic).
+What we're going to do in this post is step back, before aggregating the unified DataFrame, to the `analytics_rules_df` and `detection_rules_df` DataFrames. We'll unpack the ATT&CK tactics and techniques IDs from the two platforms and create a graph network to visualize our detection coverage. To prevent the visualization from becoming a hairball, we'll look at tables, tactics, and their weights (the number of rules that reference both that table and tactic).
 
-Mitre's ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) framework catalogs real-words adversary tactics, techniques, and procedures. If you're unfamiliar with ATT&CK please read up on it. We'll be referring to ATT&CK v19.1, it was released on May 12, 2026.
+MITRE's ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) framework catalogs real-world adversary tactics, techniques, and procedures. If you're unfamiliar with ATT&CK please read up on it. We'll be referring to ATT&CK v19.1, it was released on May 12, 2026.
 
 **Note**: To support this note, I added additional analytics rules and detection rules to the environment used for this series. The counts from notes 1-5 will not align with what's presented here.
 
@@ -58,14 +58,14 @@ We'll use `pyvis` to build the graph network and export it as an HTML file.
 ## Concerns
 We must acknowledge that the tactic names in the detection rules reflect the ATT&CK version at the time the rule was authored and not necessarily the current framework version, we cannot assume that the author of the rule has maintained the tactics names. The *DefenseEvasion* tactic is a great example as it was split into *Stealth* and *Defense Impairment* in version 19.
 
-This presents some ambiguity, as we can't programmatically remap a *DefenseEvasion* tag to *Stealth* or *Defense Impairment* without reading the rule to understand which tactic it actually covers. 
+This introduces some ambiguity because we can't programmatically remap a *DefenseEvasion* tag to *Stealth* or *Defense Impairment* without reading the rule to understand which tactic it actually covers. 
 
-We acknowledge this, but will still proceed with the data we have. 
+We acknowledge this limitation, but we'll proceed with the data we have. 
 
 ## Starting point 
 We will start with the `analytics_rules_df` and `detection_rules_df` DataFrames. Both of these DataFrames list the detection rules, the tables required for the detection rule, and the alert and run counts.
 
-We'll use `tactics` and `techniques` as the column names for the Mitre ATT&CK tactics and techniques. 
+We'll use `tactics` and `techniques` as the column names for the MITRE ATT&CK tactics and techniques. 
 
 ### Sentinel - ATT&CK mapping
 Let's start by looking  at the column names.
@@ -82,7 +82,7 @@ analytics_rules_df["techniques"] = analytics_rules_df["properties.techniques"].a
 analytics_rules_df[["name", "tactics", "techniques"]]
 ```
 
-This is just a sample of what the DataFrame looks like.
+This is a sample of DataFrame.
 
 |       | name                             | tactics  | techniques |
 | ----- | -------------------------------- | -------- | ---------- |
@@ -141,9 +141,9 @@ Now we will build the graph network. First we need a summary of how often each t
 
 Next, we initialize the `PyVis` network object by essentially defining the canvas on which the network graph will exist. We will use a directed graph to show the relationship from a detection rule to the ATT&CK tactic it maps to.
 
-We now add the detection rule and tactic nodes by iterating through each unique detection rule in the data and create a node for it. For every rule, we get the asociated tactics ad store them in the node's tooltip, allowing the user to hover over the node and see the mapping. The size of the tactic nodes are determined by how many rules map to it.
+We now add the detection rule and tactic nodes by iterating through each unique detection rule in the data and create a node for it. For every rule, we get the associated tactics ad store them in the node's tooltip, allowing the user to hover over the node and see the mapping. The size of the tactic nodes are determined by how many rules map to it.
 
-Finally, we connect each detection rule node to its corresponding tactic nodes with an edge. Each row in the `graph_df` DataFrame respresents one rule-to-tactic relationshiop
+Finally, we connect each detection rule node to its corresponding tactic nodes with an edge. Each row in the `graph_df` DataFrame represents one rule-to-tactic relationship.
 
 ```python
 # Calculate tactic coverage
@@ -237,7 +237,7 @@ for row in graph_df.itertuples(index=False):
     )
 ```
 
-The last thing we do is configure the readibility.
+The last step is to configure the readability and interaction settings.
 
 ```python
 network.set_options(
@@ -298,7 +298,7 @@ network.set_options(
 ```
 
 ### Export network graph
-To easily view the network graph, export is as an HTML file.
+To easily view the network graph, export it as an HTML file.
 
 ```python
 output_path = Path(
@@ -330,14 +330,16 @@ print(f"Created: {output_path.resolve()}")
 </iframe>
 
 ## Wrap up
+As we've seen, Defender detection rules have a different schema. Next time I'll pull in detection rules and we'll go through a similar exercise, but with both Sentinel and Defender detection rules.
+
 We could flip this network graph to map tables to tactics and use the weight of the edges as the number of detection rules using that table that map to that tactic. But, we would need to acknowledge that a high edge weight concentration, that is many rules mapping from a single table to a specific tactic, is a different risk than sparse coverage. If that one table goes dark, we lose all of that coverage.
 
 ## References
-Mitre. (n.d.). ATT&CK, https://attack.mitre.org/
+MITRE. (n.d.). ATT&CK, https://attack.mitre.org/
 
 Raheja, M. (September 30, 2025).Introducing Microsoft Sentinel graph (Public Preview), https://techcommunity.microsoft.com/blog/microsoft-security-blog/introducing-microsoft-sentinel-graph-public-preview/4456368
 
-Mitre. (May 12, 2026). Changelog, https://attack.mitre.org/resources/changelog.html
+MITRE. (May 12, 2026). Changelog, https://attack.mitre.org/resources/changelog.html
 
 Robertson, A. L. (April 28, 2026). ATT&CK v19: The Defense Evasion Split, ICS Sub-Techniques, New AI & Social Engineering Coverage, and Detection Strategies for Mobile, https://medium.com/mitre-attack/attack-v19-ff329cb65d66
 
