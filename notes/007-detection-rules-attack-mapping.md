@@ -1,6 +1,6 @@
 ---
 layout: post
-title: MITRE ATT&CK tactic mapping, pt 1
+title: MITRE ATT&CK mapping, pt 1
 date: 2026-08-13
 tags:
     - sentinel
@@ -16,6 +16,7 @@ tags:
     - ATT&CK
     - tactics
     - techniques
+    - network graph
 ---
 This will be a short series based on the work done in the *Analyzing Active Table* field notes.
 
